@@ -452,6 +452,35 @@ if (networks) {
   );
 }
 
+  // Expanding a popup can make it taller than the space on either side of its pin,
+  // so after re-anchoring, pan the map just enough to bring the whole popup into view.
+  function keepPopupInView() {
+    var popup = window.activePopup;
+    if (!popup) return;
+
+    if (typeof popup._update === "function") {
+      popup._update();
+    } else if (typeof popup.setLngLat === "function") {
+      popup.setLngLat(popup.getLngLat());
+    }
+
+    requestAnimationFrame(function () {
+      var el = popup.getElement();
+      if (!el || window.activePopup !== popup) return;
+
+      var box = map.getContainer().getBoundingClientRect();
+      var r = el.getBoundingClientRect();
+      var pad = 12, dx = 0, dy = 0;
+
+      if (r.bottom > box.bottom - pad) dy = r.bottom - (box.bottom - pad);
+      if (r.top - dy < box.top + pad) dy = r.top - (box.top + pad);
+      if (r.right > box.right - pad) dx = r.right - (box.right - pad);
+      if (r.left - dx < box.left + pad) dx = r.left - (box.left + pad);
+
+      if (dx || dy) map.panBy([dx, dy], { duration: 300 });
+    });
+  }
+
   function openPopup(lngLat, props) {
   if (window.activePopup) {
     window.activePopup.remove();
@@ -486,11 +515,7 @@ function initMissionClamp() {
         var expanded = missionText.classList.toggle("is-expanded");
         missionBtn.textContent = expanded ? "Collapse" : "Expand";
 
-        if (window.activePopup && typeof window.activePopup._update === "function") {
-          window.activePopup._update();
-        } else if (window.activePopup && typeof window.activePopup.setLngLat === "function") {
-          window.activePopup.setLngLat(window.activePopup.getLngLat());
-        }
+        keepPopupInView();
       });
     }
   });
@@ -509,11 +534,7 @@ if (toggle && details) {
       initMissionClamp(); // ✅ THIS is the missing piece
     }
 
-    if (window.activePopup && typeof window.activePopup._update === "function") {
-      window.activePopup._update();
-    } else if (window.activePopup && typeof window.activePopup.setLngLat === "function") {
-      window.activePopup.setLngLat(window.activePopup.getLngLat());
-    }
+    keepPopupInView();
   });
 }
 }
