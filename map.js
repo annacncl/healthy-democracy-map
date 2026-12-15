@@ -2659,6 +2659,50 @@ window.initNetworkHoverDescriptionOnce = initNetworkHoverDescriptionOnce;
   });
 }
 
+  // ---- "Add Your Organization" button ----
+  // The intro block is WordPress content, so the button is added here: left-aligned under the
+  // "Use the filters below…" line that follows the stat boxes (or straight after the stats if
+  // that line is gone).
+  var ADD_ORG_FORM_URL = "https://airtable.com/appDSPvxtcNz580qK/pagodDKF31S9TV9ut/form";
+
+  function addOrgButtonOnce() {
+    if (document.querySelector(".hde-add-org__btn")) return;
+    var stats = document.querySelector(".hde-map-intro .hde-map-stats");
+    if (!stats) return;
+
+    var style = document.createElement("style");
+    style.textContent =
+      ".hde-map-intro .hde-add-org{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-bottom:16px}" +
+      "section.block-map.block-map--mapbox.hde-map-intro a.hde-add-org__btn{display:inline-flex;align-items:center;justify-content:center;" +
+        "padding:12px 22px;border-radius:10px;background:#fff;color:#5532DB !important;font-family:\"Open Sans\",Arial,sans-serif;" +
+        "font-size:15px;font-weight:700;line-height:1.2;text-decoration:none;white-space:nowrap}" +
+      "section.block-map.block-map--mapbox.hde-map-intro a.hde-add-org__btn:hover," +
+      "section.block-map.block-map--mapbox.hde-map-intro a.hde-add-org__btn:focus-visible{background:#e9e4fb}" +
+      "@media (max-width:700px){section.block-map.block-map--mapbox.hde-map-intro a.hde-add-org__btn{width:100%;box-sizing:border-box}}";
+    document.head.appendChild(style);
+
+    var btn = document.createElement("a");
+    btn.className = "hde-add-org__btn";
+    btn.href = ADD_ORG_FORM_URL;
+    btn.target = "_blank";
+    btn.rel = "noopener noreferrer";
+    btn.textContent = "Add Your Organization";
+
+    var wrap = document.createElement("div");
+    wrap.className = "hde-add-org";
+
+    var next = stats.nextElementSibling;
+    if (next && next.tagName === "P") {
+      next.replaceWith(wrap);
+      wrap.appendChild(next);
+    } else {
+      stats.after(wrap);
+    }
+    wrap.appendChild(btn);
+  }
+
+  addOrgButtonOnce();
+
   // ---- Startup ----
   map.on("error", function (e) {
     console.log("MAPBOX ERROR:", e && (e.error || e));
